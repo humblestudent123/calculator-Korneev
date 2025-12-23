@@ -1,34 +1,18 @@
-<!DOCTYPE html>
-<html lang="ru">
-<head>
-    <meta charset="UTF-8">
-    <title>Django Калькулятор</title>
-</head>
-<body>
-    <h1>Калькулятор</h1>
+{% extends 'calculator/base.html' %}
 
-    <form method="post">
-        {% csrf_token %}
+{% block content %}
+<h2>Калькулятор</h2>
+<form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">Вычислить</button>
+</form>
 
-        <input type="number" step="any" name="a" required>
-        <input type="number" step="any" name="b" required>
+{% if error %}
+<p style="color:red;">Ошибка: {{ error }}</p>
+{% endif %}
 
-        <br><br>
-
-        <button name="operation" value="add">+</button>
-        <button name="operation" value="sub">−</button>
-        <button name="operation" value="mul">×</button>
-        <button name="operation" value="div">÷</button>
-    </form>
-
-    <hr>
-
-    {% if result is not None %}
-        <h2>Результат: {{ result }}</h2>
-    {% endif %}
-
-    {% if error %}
-        <h2 style="color:red;">Ошибка: {{ error }}</h2>
-    {% endif %}
-</body>
-</html>
+{% if result is not None %}
+<p>Результат: {{ result }}</p>
+{% endif %}
+{% endblock %}

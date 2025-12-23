@@ -1,0 +1,26 @@
+{% extends 'calculator/base.html' %}
+
+{% block content %}
+<h2>История вычислений</h2>
+<a href="{% url 'calculator:clear_history' %}">Очистить историю</a>
+<table border="1" cellpadding="5">
+    <tr>
+        <th>Первое число</th>
+        <th>Операция</th>
+        <th>Второе число</th>
+        <th>Результат</th>
+        <th>Время</th>
+    </tr>
+    {% for item in history %}
+    <tr>
+        <td>{{ item.num1 }}</td>
+        <td>{{ item.operation }}</td>
+        <td>{{ item.num2 }}</td>
+        <td>{{ item.result }}</td>
+        <td>{{ item.timestamp|date:"Y-m-d H:i:s" }}</td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="5">История пуста</td></tr>
+    {% endfor %}
+</table>
+{% endblock %}

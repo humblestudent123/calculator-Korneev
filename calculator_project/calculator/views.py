@@ -1,30 +1,65 @@
-from django.shortcuts import render
+from django.shortcuts import render, redirect
+from .forms import CalculatorForm
+from datetime import datetime
+
+# История вычислений (максимум 10 операций)
+history = []
 
 def calculator_view(request):
+    form = CalculatorForm()
     result = None
     error = None
 
-    if request.method == "POST":
-        try:
-            a = float(request.POST.get("a"))
-            b = float(request.POST.get("b"))
-            operation = request.POST.get("operation")
+    if request.method == 'POST':
+        form = CalculatorForm(request.POST)
+        if form.is_valid():
+            num1 = form.cleaned_data['number1']
+            num2 = form.cleaned_data.get('number2')
+            op = form.cleaned_data['operation']
 
-            if operation == "add":
-                result = a + b
-            elif operation == "sub":
-                result = a - b
-            elif operation == "mul":
-                result = a * b
-            elif operation == "div":
-                if b == 0:
-                    error = "Деление на ноль невозможно"
-                else:
-                    result = a / b
-        except ValueError:
-            error = "Введите корректные числа"
+            try:
+                if op == '+':
+                    result = num1 + num2
+                elif op == '-':
+                    result = num1 - num2
+                elif op == '*':
+                    result = num1 * num2
+                elif op == '/':
+                    if num2 == 0:
+                        raise ZeroDivisionError("Деление на ноль невозможно")
+                    result = num1 / num2
+                elif op == '^':
+                    result = num1 ** num2
+                elif op == 'sqrt':
+                    if num1 < 0:
+                        raise ValueError("Нельзя извлечь квадратный корень из отрицательного числа")
+                    result = num1 ** 0.5
+                    num2 = None  # для истории
 
-    return render(request, "calculator/calculator.html", {
-        "result": result,
-        "error": error
+                # Сохраняем в историю
+                history.insert(0, {
+                    'num1': num1,
+                    'num2': num2,
+                    'operation': op,
+                    'result': result,
+                    'timestamp': datetime.now()
+                })
+                if len(history) > 10:
+                    history.pop()
+
+            except Exception as e:
+                error = str(e)
+
+    return render(request, 'calculator/calculator.html', {
+        'form': form,
+        'result': result,
+        'error': error
     })
+
+def history_view(request):
+    return render(request, 'calculator/history.html', {'history': history})
+
+def clear_history(request):
+    global history
+    history = []
+    return redirect('calculator:history')
